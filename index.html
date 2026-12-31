@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>폭스 스케치 스튜디오</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand-wrap">
+                <div class="brand">🦊 폭스 스케치 스튜디오</div>
+                <div class="host-badge" id="hostBadge">웹 접속 모드</div>
+            </div>
+            <div class="toolbar">
+                <button id="penBtn" class="active" type="button" onclick="setTool('pen')">✏️ 펜</button>
+                <button id="fillBtn" type="button" onclick="setTool('fill')">🪣 채우기</button>
+                <button id="transformBtn" type="button" onclick="setTool('transform')">✋ 이동·크기</button>
+                <button id="eraserBtn" type="button" onclick="setTool('eraser')">🧹 지우개</button>
+                <button id="shapeAssistBtn" class="active" type="button" onclick="toggleShapeAssist()">✨ 도형보정</button>
+                <button type="button" onclick="undo()">↩️</button>
+                <button class="danger-btn" type="button" onclick="clearCurrentLayer()">🗑️ 비우기</button>
+                <button type="button" onclick="openQrModal('studio')">📱 QR 공유</button>
+                <button type="button" onclick="switchView('admin')">🔐 관리자</button>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <section class="canvas-pane">
+                <div class="canvas-stage" id="canvasStage">
+                    <canvas id="bgCanvas"></canvas>
+                    <canvas id="charCanvas"></canvas>
+                    <canvas id="overlayCanvas"></canvas>
+                </div>
+                <div class="search-msg" id="shapeHintMsg">
+                    도형보정 ON 상태에서 원·타원, 세모(삼각형), 사각형을 닫아서 그리면 자동으로 깔끔하게 보정됩니다.
+                    이동·크기 도구에서 개별 도형을 클릭해 드래그 이동하거나 파란 모서리 핸들로 확대·축소하세요.
+                </div>
+            </section>
+
+            <aside class="side-pane">
+                <div>
+                    <div class="section-title"><span>레이어 & 색상</span></div>
+                    <div class="export-row">
+                        <span>대상 레이어</span>
+                        <select id="layerSelect"
+                                onchange="currentLayer = this.value; selectedIndex = -1; redrawAll();">
+                            <option value="character">캐릭터 (투명)</option>
+                            <option value="background">배경 (무대)</option>
+                        </select>
+                    </div>
+                    <div class="palette" id="colorPalette"></div>
+                    <div class="export-row">
+                        <span>굵기</span>
+                        <input id="sizeSlider" type="range" min="2" max="36" value="8"
+                               oninput="brushSize = Number(this.value)" />
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-title"><span>저장 · 스크래치 연동</span></div>
+                    <div class="export-row">
+                        <span>작품명</span>
+                        <input id="workTitleInput" class="field-input" type="text" value="내_작품" />
+                    </div>
+                    <div class="export-row">
+                        <span>서버 API URL</span>
+                        <input id="apiBaseUrlInput" class="field-input" type="url"
+                               placeholder="비우면 현재 웹주소 사용" />
+                    </div>
+                    <button class="primary" type="button" style="width:100%; margin-bottom:6px;"
+                            onclick="exportScratchBundle()">
+                        🧩 스크래치용 한 번에 저장 (480×360)
+                    </button>
+                    <button type="button" style="width:100%; margin-bottom:6px;"
+                            onclick="exportCharacter()">
+                        🧸 캐릭터 저장 (투명 PNG)
+                    </button>
+                    <button type="button" style="width:100%; margin-bottom:6px;"
+                            onclick="exportBackground()">
+                        🏞️ 배경 저장 (무대 PNG)
+                    </button>
+                    <button type="button" style="width:100%;"
+                            onclick="uploadWorkToServer()">
+                        ☁️ 서버에 저장하기
+                    </button>
+                    <div class="search-msg" id="uploadStatusMsg" style="margin-top:6px;">
+                        서버 연결 시 공용 목록에 저장되며, 오프라인 시 로컬에 보관됩니다.
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <section class="drawer-section" id="adminViewSection"
+                 style="display:none; margin:12px 14px;">
+            <div class="section-title">
+                <span>관리자 대시보드 (노트북 다운로드용)</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" onclick="openQrModal('admin')">📱 관리자 QR</button>
+                    <button type="button" onclick="switchView('studio')">스튜디오로 돌아가기</button>
+                </div>
+            </div>
+            <div id="adminLoginCard"
+                 style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input id="adminIdInput" type="text" placeholder="아이디" value="admin" />
+                <input id="adminPassInput" type="password" placeholder="비밀번호" />
+                <button class="primary" type="button" onclick="loginAdmin()">로그인</button>
+                <div class="search-msg" id="adminLoginMsg"></div>
+            </div>
+            <div id="adminPanelCard" style="display:none;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                    <input id="adminSearchInput" type="text" placeholder="작품명 검색"
+                           oninput="renderAdminWorks()" />
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+                        padding:8px 11px; border:1px solid var(--border-subtle);
+                        border-radius:10px; background:var(--bg-elevated); font-size:0.85rem;">
+                        <span>📥 PNG 불러오기</span>
+                        <input id="adminImportInput" type="file"
+                               accept="image/png,application/json" multiple
+                               style="display:none;"
+                               onchange="importWorksFromFiles(this.files)" />
+                    </label>
+                    <button type="button" onclick="downloadAllVisibleWorks()">📦 전체 PNG 받기</button>
+                    <span class="search-msg" id="adminStatsText"></span>
+                    <button type="button" onclick="logoutAdmin()">로그아웃</button>
+                </div>
+                <div id="adminWorksGrid"
+                     style="display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+                    gap:10px;"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- QR 모달 -->
+    <div class="modal-backdrop" id="qrModal">
+        <div class="modal-card">
+            <div class="section-title">
+                <span id="qrModalTitle">아이패드 접속 QR 코드</span>
+                <button type="button" onclick="closeQrModal()">닫기</button>
+            </div>
+            <div class="qr-box" id="qrSvgContainer"></div>
+            <div class="url-copy-row">
+                <input id="qrShareUrlInput" type="text" readonly />
+                <button class="primary" type="button" onclick="copyQrUrl()">복사</button>
+            </div>
+            <div class="search-msg" id="qrGuideText">
+                아이패드 카메라로 이 QR을 스캔하면 같은 웹사이트가 열립니다.
+            </div>
+        </div>
+    </div>
+
+    <!-- 작품명 수정 모달 -->
+    <div class="modal-backdrop" id="renameModal">
+        <div class="modal-card">
+            <div class="section-title"><span>작품명 수정</span></div>
+            <input id="renameInput" type="text" placeholder="새 작품명" />
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button type="button" onclick="closeRenameModal()">취소</button>
+                <button class="primary" type="button" onclick="confirmRenameWork()">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toastBox"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
