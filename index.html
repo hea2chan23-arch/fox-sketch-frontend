@@ -38,10 +38,11 @@
                     도형보정 ON 상태에서 원·타원, 세모(삼각형), 사각형을 닫아서 그리면 자동으로 깔끔하게 보정됩니다.
                     이동·크기 도구에서 개별 도형을 클릭해 드래그 이동하거나 파란 모서리 핸들로 확대·축소하세요.
                 </div>
+                <div id="bottomLayerToolbar"></div>
             </section>
 
             <aside class="side-pane">
-                <div>
+                <div id="layerColorPanel">
                     <div class="section-title"><span>레이어 & 색상</span></div>
                     <div class="export-row">
                         <span>대상 레이어</span>
@@ -82,7 +83,7 @@
                             onclick="exportBackground()">
                         🏞️ 배경 저장 (무대 PNG)
                     </button>
-                    <button type="button" style="width:100%;"
+                    <button id="saveToServerBtn" type="button" style="width:100%;"
                             onclick="uploadWorkToServer()">
                         ☁️ 서버에 저장하기
                     </button>

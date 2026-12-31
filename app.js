@@ -720,16 +720,17 @@ function redrawAll() {
 
 // 포인터 이벤트
 
-overlayCanvas.addEventListener("pointerdown", e => {
+overlayCanvas.addEventListener("pointerdown", function (e) {
   e.preventDefault();
-  try {
-    overlayCanvas.setPointerCapture(e.pointerId);
-  } catch (err) {}
+  try { overlayCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+
   const pt = getCanvasPoint(e);
+
   if (currentTool === "fill") {
     runFloodFill(pt.x, pt.y);
     return;
   }
+
   if (currentTool === "transform") {
     if (selectedIndex >= 0 && selectedIndex < strokes.length) {
       const curBox = getStrokeBBox(strokes[selectedIndex]);
@@ -760,6 +761,8 @@ overlayCanvas.addEventListener("pointerdown", e => {
     redrawAll();
     return;
   }
+
+  // Transform/Fill이 아닌 경우 → 펜/지우개 시작
   isDrawing = true;
   activeStroke = {
     type: "pen",
@@ -1000,7 +1003,6 @@ async function loginAdmin() {
   showToast("관리자 모드로 들어왔습니다 (로그인 생략)");
 }
 
-
 async function logoutAdmin() {
   const apiBase = getApiBaseUrl();
   try {
@@ -1036,6 +1038,17 @@ async function uploadWorkToServer() {
   const workId = "w_" + Date.now().toString(36);
   const apiBase = getApiBaseUrl();
   const statusEl = document.getElementById("uploadStatusMsg");
+  const btn = document.getElementById("saveToServerBtn");
+
+  // 로딩 상태 진입
+  let originalText = "";
+  if (btn) {
+    btn.disabled = true;
+    originalText = btn.textContent;
+    btn.textContent = "저장 중...";
+  }
+  statusEl.textContent = "서버에 저장 중...";
+
   try {
     const res = await fetch(apiBase + "/api/works", {
       method: "POST",
@@ -1066,6 +1079,12 @@ async function uploadWorkToServer() {
     statusEl.textContent =
       "로컬 보관됨 (" + (err && err.message ? err.message : "오프라인") + ")";
     showToast("로컬에 저장됨");
+  } finally {
+    // 로딩 상태 해제
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = originalText || "☁️ 서버에 저장하기";
+    }
   }
 }
 
@@ -1271,6 +1290,62 @@ async function deleteAdminWork(id) {
   showToast("삭제 완료");
 }
 
+// 아이패드용 아래 레이어/색상/굵기 툴바 초기화
+
+function initBottomLayerToolbar() {
+  const toolbar = document.getElementById("bottomLayerToolbar");
+  if (!toolbar) return;
+
+  // 이미 한번 구성했다면 중복 구성 방지
+  if (toolbar._initialized) return;
+  toolbar._initialized = true;
+
+  const layerSelect = document.getElementById("layerSelect");
+  const palette = document.getElementById("colorPalette");
+  const sizeSlider = document.getElementById("sizeSlider");
+  if (!layerSelect || !palette || !sizeSlider) return;
+
+  // 아래 툴바 내용 비우기
+  toolbar.innerHTML = "";
+
+  // 레이어 선택 영역
+  const layerWrap = document.createElement("div");
+  layerWrap.className = "layer-select";
+  const layerLabel = document.createElement("span");
+  layerLabel.textContent = "레이어";
+  layerWrap.appendChild(layerLabel);
+  const layerClone = layerSelect.cloneNode(true);
+  layerClone.onchange = function () {
+    layerSelect.value = layerClone.value;
+    currentLayer = layerClone.value;
+    selectedIndex = -1;
+    redrawAll();
+  };
+  layerWrap.appendChild(layerClone);
+
+  // 굵기 슬라이더 영역
+  const sizeWrap = document.createElement("div");
+  sizeWrap.className = "brush-size";
+  const sizeLabel = document.createElement("span");
+  sizeLabel.textContent = "굵기";
+  sizeWrap.appendChild(sizeLabel);
+  const sizeClone = sizeSlider.cloneNode(true);
+  sizeClone.oninput = function () {
+    sizeSlider.value = sizeClone.value;
+    brushSize = Number(sizeClone.value);
+  };
+  sizeWrap.appendChild(sizeClone);
+
+  // 팔레트는 아래 툴바에 그대로 이동 (DOM 이동)
+  const paletteWrap = document.createElement("div");
+  paletteWrap.className = "palette-wrap";
+  paletteWrap.appendChild(palette);
+
+  toolbar.appendChild(layerWrap);
+  toolbar.appendChild(paletteWrap);
+  toolbar.appendChild(sizeWrap);
+}
+
 // 초기화
 
 function bootSketchApp() {
@@ -1282,6 +1357,7 @@ function bootSketchApp() {
   initPalette();
   resizeCanvases();
   restoreAutosaveIfExists();
+  initBottomLayerToolbar();
 
   // 항상 관리자 로그인된 상태로 시작
   sessionStorage.setItem(
@@ -1293,7 +1369,6 @@ function bootSketchApp() {
   if (new URLSearchParams(window.location.search).get("view") === "admin")
     switchView("admin");
 }
-
 
 window.addEventListener("resize", resizeCanvases);
 if (document.readyState === "loading")

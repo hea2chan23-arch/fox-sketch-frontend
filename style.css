@@ -1,14 +1,16 @@
 :root {
-    --bg-app: #0b1120;
-    --bg-panel: #111827;
-    --bg-elevated: #1e293b;
-    --border-subtle: rgba(148, 163, 184, 0.22);
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-strong: #0284c7;
+    
+    --bg-app: #fff8e1; 
+    --bg-panel: #ffecb3;
+    --bg-elevated: #ffe082;
+    --border-subtle: rgba(255, 193, 7, 0.4);
+    --text-main: #4a3b00; 
+    --text-muted: #8d6e63; 
+    --accent: #ffb300; 
+    --accent-strong: #ff8f00;
     --danger: #ef4444;
 }
+
 
 * {
     box-sizing: border-box;
@@ -42,7 +44,7 @@ html, body {
     justify-content: space-between;
     gap: 8px;
     padding: 10px 14px;
-    background: rgba(17, 24, 39, 0.92);
+    background: rgba(255, 236, 179, 0.96); /* 밝은 노랑 톤 */
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border-subtle);
 }
@@ -161,7 +163,7 @@ button.danger-btn {
 .side-pane {
     flex: 0 0 330px;
     max-width: 100%;
-    background: var(--bg-panel);
+    background: #ffe082; /* 진한 노랑 계열로 직접 지정 */
     border: 1px solid var(--border-subtle);
     border-radius: 14px;
     padding: 12px;
@@ -170,6 +172,7 @@ button.danger-btn {
     gap: 12px;
 }
 
+
 .section-title {
     display: flex;
     align-items: center;
@@ -177,6 +180,7 @@ button.danger-btn {
     font-weight: 700;
     font-size: 0.9rem;
     margin-bottom: 6px;
+    color: var(--text-main);
 }
 
 .export-row {
@@ -195,21 +199,27 @@ button.danger-btn {
 
 .palette {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
     margin-bottom: 8px;
+    /* 팔레트 영역 배경 & 테두리 추가 */
+    padding: 8px;
+    border-radius: 10px;
+    background: #ffe9a3; /* 연한 노랑 배경 */
+    border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
+
 .swatch {
-    height: 28px;
-    border-radius: 8px;
+    height: 40px; /* 세로 크기 키우기 */
+    border-radius: 10px;
     border: 2px solid transparent;
     padding: 0;
 }
 
     .swatch.active {
-        border-color: #ffffff;
-        transform: scale(1.04);
+        border-color: #4a3b00; /* 테마에 맞는 진한 색으로 active 표시 */
+        transform: scale(1.05);
     }
 
 .search-msg {
@@ -293,3 +303,50 @@ button.danger-btn {
         min-width: 0;
         font-size: 0.78rem;
     }
+
+#bottomLayerToolbar {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    /* 오른쪽 패널의 레이어 & 색상 섹션 숨기기 */
+    .side-pane #layerColorPanel {
+        display: none;
+    }
+
+    /* 아이패드에서 아래쪽 레이어/색상/굵기 툴바 */
+    #bottomLayerToolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #ffe9a3; /* 연한 노랑 배경으로 변경 */
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        align-items: stretch;
+        justify-content: space-between;
+    }
+
+        #bottomLayerToolbar .layer-select,
+        #bottomLayerToolbar .brush-size {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+
+        #bottomLayerToolbar .palette {
+            flex: 1;
+        }
+}
+
+
+#layerColorPanel {
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #ffe9a3; /* 레이어/색상 박스 전체 배경 - 연한 노랑 */
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
