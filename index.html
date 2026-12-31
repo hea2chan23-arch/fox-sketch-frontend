@@ -21,8 +21,7 @@
                 <button id="eraserBtn" type="button" onclick="setTool('eraser')">🧹 지우개</button>
                 <button id="shapeAssistBtn" class="active" type="button" onclick="toggleShapeAssist()">✨ 도형보정</button>
                 <button type="button" onclick="undo()">↩️</button>
-                <button class="danger-btn" type="button" onclick="clearCurrentLayer()">🗑️ 비우기</button>
-                <button type="button" onclick="openQrModal('studio')">📱 QR 공유</button>
+                <button type="button" onclick="clearCurrentLayer()">🗑️ 비우기</button>
                 <button type="button" onclick="switchView('admin')">🔐 관리자</button>
             </div>
         </header>
@@ -71,10 +70,6 @@
                         <input id="apiBaseUrlInput" class="field-input" type="url"
                                placeholder="비우면 현재 웹주소 사용" />
                     </div>
-                    <button class="primary" type="button" style="width:100%; margin-bottom:6px;"
-                            onclick="exportScratchBundle()">
-                        🧩 스크래치용 한 번에 저장 (480×360)
-                    </button>
                     <button type="button" style="width:100%; margin-bottom:6px;"
                             onclick="exportCharacter()">
                         🧸 캐릭터 저장 (투명 PNG)
